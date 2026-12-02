@@ -1,9 +1,6 @@
-import doctest
-from functools import lru_cache
-
 WAYPOINTS = "roygbv"
 
-@lru_cache
+
 def compute_distance_between_waypoints(starting_waypoint: str, destination_waypoint: str) -> int:
     if starting_waypoint == destination_waypoint:
         return len(WAYPOINTS)
@@ -32,6 +29,10 @@ def compute_total_distance(robot_program: str) -> int:
         starting_waypoint = destination_waypoint
         total_distance += distance
     return total_distance
+
+def compute_maximum_total_distance(robot_program: str) -> int:
+    starting_waypoint = WAYPOINTS[0]
+
 
 if __name__ == "__main__":
     with open("puzzle.txt", "r") as f:
