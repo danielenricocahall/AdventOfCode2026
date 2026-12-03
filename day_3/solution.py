@@ -32,13 +32,6 @@ def count_squares(tree_positions: list[tuple[int, int]],
         current_tree, *forest = forest
     return len(squares)
 
-def get_angle(p1, p2) -> float:
-  dx = p2[1] - p1[1]
-  dy = p2[0] - p1[0]
-  radians = math.atan2(dy, dx)
-  degrees = math.degrees(radians)
-  return degrees
-
 
 if __name__ == "__main__":
     with open("puzzle.txt", "r") as f:
