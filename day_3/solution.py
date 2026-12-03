@@ -1,3 +1,5 @@
+import math
+
 TREE = "#"
 
 def gather_tree_positions(forest_map: list[str]) -> list[tuple[int, int]]:
@@ -26,9 +28,16 @@ def count_squares(tree_positions: list[tuple[int, int]], forest_map: list[str]) 
         current_tree, *forest = forest
     return len(squares)
 
+def get_angle(p1, p2) -> float:
+  dx = p2[1] - p1[1]
+  dy = p2[0] - p1[0]
+  radians = math.atan2(dy, dx)
+  degrees = math.degrees(radians)
+  return degrees
+
 
 if __name__ == "__main__":
-    with open("puzzle.txt", "r") as f:
+    with open("puzzle_test.txt", "r") as f:
         forest_map = list(map(str.strip, f.readlines()))
     print(forest_map)
     trees = gather_tree_positions(forest_map)
