@@ -1,10 +1,19 @@
 import re
+from functools import lru_cache
 from itertools import combinations, product
 
 # regex to remove square brackets
 regex = re.compile(r"\[|\]")
 
+def truncate_to_four_digits(func):
+    def wrapper(screen_value: int, button: str):
+        new_screen_value = func(screen_value, button)
+        if len(str(new_screen_value)) > 4:
+            return screen_value
+        return new_screen_value
+    return wrapper
 
+@truncate_to_four_digits
 def press_button(screen_value: int, button: str):
     button = regex.sub("", button)
     if button.isdigit():
@@ -33,23 +42,39 @@ def press_button(screen_value: int, button: str):
         raise ValueError(f"Invalid button {button}")
 
 
-def try_all_button_combinations(buttons: list, number_of_combinations: int):
+def try_button_combinations(buttons: list, number_of_combinations: int):
     distinct_values = set()
     for n in range(1, number_of_combinations + 1):
         for button_combination in product(buttons, repeat=n):
             screen_value = 0
-            print(f"Pressing button combination: {button_combination}")
             for button in button_combination:
-                print(f"Pressing {button}, current screen value: {screen_value}")
                 screen_value = press_button(screen_value, button)
-            print(f"Final screen value: {screen_value}")
             distinct_values.add(screen_value)
     return distinct_values
+
+def try_all_button_combinations(buttons: list, initial_screen_value: int):
+    # these elves are unhinged
+    to_explore = {initial_screen_value}
+    distinct_values = set()
+    while to_explore:
+        screen_value = to_explore.pop()
+        distinct_values.add(screen_value)
+        for button in buttons:
+            new_screen_value = press_button(screen_value, button)
+            if new_screen_value not in distinct_values:
+                to_explore.add(new_screen_value)
+    print(distinct_values)
+    return distinct_values
+
 
 if __name__ == "__main__":
     with open("puzzle.txt") as f:
         buttons = f.read().split(" ")
     print(buttons)
-    distinct_values = try_all_button_combinations(buttons, number_of_combinations=3)
+    distinct_values = try_button_combinations(buttons, number_of_combinations=3)
     print(sorted(distinct_values))
     print(sum(distinct_values))
+    all_distinct_values = try_all_button_combinations(buttons, 0)
+    print(sum(all_distinct_values))
+
+
