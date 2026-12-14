@@ -4,9 +4,17 @@ IS_BETWEEN = f"{IS}between "
 FROM = " from "
 AND = " and "
 
+
+
+def get_destination_location_instruction(location_instructions: list[str], destination: str):
+    i, destination_location_instruction = next((i, instruction) for i, instruction in enumerate(location_instructions) if destination in instruction)
+    return i, destination_location_instruction
+
 def get_shovel_location_instruction(location_instructions: list[str]):
-    i, shovel_location_instruction = next((i, instruction) for i, instruction in enumerate(location_instructions) if "SHOVEL" in instruction)
-    return i, shovel_location_instruction
+    return get_destination_location_instruction(location_instructions, "SHOVEL")
+
+def get_X_location_instruction(location_instructions: list[str]):
+    return get_destination_location_instruction(location_instructions, "X")
 
 def parse_instruction(location_instruction: str):
     if IS_AT in location_instruction:
@@ -75,15 +83,17 @@ def compute_halfway_point(point_a: tuple[int, int], point_b: tuple[int, int]):
     y_diff = y_b - y_a
     return x_a + x_diff // 2, y_a + y_diff // 2
 
-
 if __name__ == "__main__":
     with open("puzzle.txt") as f:
         location_instructions = list(map(str.strip, f.readlines()))
         i, shovel_location_instruction = get_shovel_location_instruction(location_instructions)
+        j, x_location_instruction = get_X_location_instruction(location_instructions)
         location_instructions.pop(i)
         location_to_coordinates, location_betweens, location_directions = \
             parse_instructions(location_instructions)
         shovel_location = parse_instruction(shovel_location_instruction)
+        x_location = parse_instruction(x_location_instruction)
+        print(x_location)
         if len(shovel_location) == 2:
             point_a, point_b = shovel_location[1]
             point_a = resolve_ambiguous_points(point_a, location_to_coordinates, location_betweens, location_directions)
@@ -95,6 +105,9 @@ if __name__ == "__main__":
             other_location_coordinates = resolve_ambiguous_points(from_, location_to_coordinates, location_betweens, location_directions)
             shovel_location_coordinates = other_location_coordinates[0] + directions[0], other_location_coordinates[1] + directions[1]
             print(shovel_location_coordinates)
+        known_position, (x, other) = x_location
+        point_a = resolve_ambiguous_points(known_position, location_to_coordinates, location_betweens, location_directions)
+
 
 
 
